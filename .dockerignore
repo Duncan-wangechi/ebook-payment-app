@@ -1,0 +1,12 @@
+node_modules
+**/node_modules
+npm-debug.log
+.env
+backend/data
+data
+.git
+.vscode
+*.log
+.DS_Store
+Dockerfile
+docker-compose.yml

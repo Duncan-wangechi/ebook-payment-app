@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-book Payment Demo</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 720px; margin: 24px auto; padding: 0 16px; background: #eef2ff; }
+    h1 { display: none; }
+    .cover { background: white; border-radius: 24px; box-shadow: 0 25px 60px rgba(30, 41, 59, 0.14); padding: 34px 28px; margin-bottom: 28px; text-align: center; position: relative; overflow: hidden; }
+    .cover::before { content: ''; position: absolute; top: -30px; right: -30px; width: 180px; height: 180px; border-radius: 50%; background: rgba(249, 168, 37, 0.14); }
+    .cover::after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 220px; height: 220px; border-radius: 50%; background: rgba(30, 64, 175, 0.08); }
+    .cover::before, .cover::after { pointer-events: none; }
+    .cover-title { font-size: 3rem; line-height: 1; letter-spacing: -0.05em; color: #0f172a; font-weight: 800; margin: 0; }
+    .cover-title span { display: block; }
+    .cover-subtitle { margin-top: 18px; font-size: 1rem; color: #475569; letter-spacing: 0.02em; }
+    .cover-pill { display: inline-flex; align-items: center; justify-content: center; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 999px; color: #334155; padding: 8px 14px; font-weight: 700; margin-top: 22px; }
+    .cover-tag { display: inline-block; margin-top: 24px; background: #f59e0b; color: white; padding: 12px 18px; border-radius: 999px; font-size: 0.95rem; letter-spacing: 0.02em; }
+    .cover-author { margin-top: 36px; color: #0f172a; font-weight: 700; font-size: 1rem; }
+    .cover-author span { display: block; font-size: 0.88rem; color: #475569; font-weight: 500; margin-top: 6px; }
+    .cover-button { margin-top: 32px; display: inline-flex; align-items: center; justify-content: center; width: 100%; max-width: 320px; padding: 14px 0; background: #2563eb; color: white; border: none; border-radius: 999px; font-size: 1rem; cursor: pointer; }
+    .cover-button { position: relative; z-index: 3; }
+    .cover-jar { margin: 32px auto 0; width: 130px; height: 170px; border-radius: 32px; background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%); position: relative; display: inline-block; }
+    .cover-jar, .jar-top, .jar-body { pointer-events: none; }
+    .jar-top { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 84px; height: 18px; background: #0f172a; border-radius: 10px; }
+    .jar-body { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 96px; height: 118px; background: #ffffff; border: 2px solid #0f172a; border-bottom-left-radius: 30px; border-bottom-right-radius: 30px; }
+    .money { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); width: 72px; height: 84px; background: #f59e0b; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; font-size: 0.85rem; font-weight: 700; }
+    .money span { display: block; line-height: 1.1; }
+    .money-label { position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%); width: 100px; background: #0f172a; color: white; border-radius: 999px; padding: 6px 10px; font-size: 0.75rem; letter-spacing: 0.05em; }
+    .section { display: none; }
+    .card { border: 1px solid #ddd; border-radius: 16px; padding: 20px; margin-bottom: 24px; box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08); background: white; }
+    label { display: block; margin-top: 16px; font-weight: 600; color: #0f172a; }
+    input, button { width: 100%; padding: 12px; margin-top: 8px; font-size: 1rem; border-radius: 10px; border: 1px solid #cbd5e1; }
+    input:focus, button:focus { outline: none; box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15); }
+    button { background: #2563eb; color: white; border: none; }
+    .result { white-space: pre-wrap; background: #f8fafc; border-left: 4px solid #2563eb; padding: 16px; margin-top: 16px; border-radius: 12px; }
+    a.download-link { color: #0b60d4; text-decoration: none; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="cover" id="coverScreen">
+    <div class="cover-pill">TAKE CONTROL OF YOUR MONEY. BUILD WEALTH. LIVE THE LIFE YOU CHOOSE.</div>
+    <div class="cover-title">
+      <span>PAY</span>
+      <span>YOURSELF</span>
+      <span>FIRST</span>
+    </div>
+    <div class="cover-subtitle">A simple strategy to build wealth and secure your future</div>
+    <div class="cover-jar">
+      <div class="jar-top"></div>
+      <div class="jar-body"></div>
+      <div class="money">
+        <span>YOU</span>
+        <span>FIRST</span>
+      </div>
+      <div class="money-label">Your financial freedom starts here</div>
+    </div>
+    <div class="cover-author">Dr. Francis M<span>Your future. Your choice.</span></div>
+    <button id="coverProceedBtn" class="cover-button" aria-controls="paymentSection" aria-expanded="false">Proceed to payment</button>
+  </div>
+
+  <div class="section" id="paymentSection">
+    <div class="card">
+      <h2>1. Start E-book Payment</h2>
+    <form id="purchaseForm">
+      <label for="ebookId">E-book ID</label>
+      <input id="ebookId" name="ebookId" value="pay-yourself-first-dr-francis-m" required>
+
+      <label for="ebookTitle">E-book Title</label>
+      <input id="ebookTitle" name="ebookTitle" value="Pay Yourself First — A Simple Strategy to Build Wealth and Secure Your Future" required>
+
+      <label for="ebookFileName">E-book File Name</label>
+      <input id="ebookFileName" name="ebookFileName" value="Pay_Yourself_First_-_Dr_Francis_M.pdf" required>
+
+      <label for="buyerName">Buyer Name</label>
+      <input id="buyerName" name="buyerName" value="Jane Doe">
+
+      <label for="buyerEmail">Buyer Email</label>
+      <input id="buyerEmail" name="buyerEmail" type="email" value="jane@example.com">
+
+      <label for="buyerPhone">Buyer Phone</label>
+      <input id="buyerPhone" name="buyerPhone" value="254712345678" required>
+
+      <label for="amount">Amount (KES)</label>
+      <input id="amount" name="amount" type="number" value="300" required>
+
+      <label for="paybill">PayBill Number</label>
+      <input id="paybill" name="paybill" value="123456" required>
+
+      <label for="accountReference">Account Reference</label>
+      <input id="accountReference" name="accountReference" value="ORDER-001" required>
+
+      <button type="submit">Send M-Pesa STK Push</button>
+    </form>
+    <div id="purchaseResult" class="result" style="display: none"></div>
+  </div>
+
+  <div class="card">
+    <h2>2. Check Order Status</h2>
+    <form id="statusForm">
+      <label for="orderId">Order ID</label>
+      <input id="orderId" name="orderId" required>
+      <button type="submit">Check Status</button>
+    </form>
+    <div id="statusResult" class="result" style="display: none"></div>
+  </div>
+
+  <div class="card">
+    <h2>3. Direct E-book Download (Fallback)</h2>
+    <p>If MongoDB is not running or you want to test the download directly, use the fallback link below.</p>
+    <a class="download-link" href="http://localhost:5000/api/ebooks/download-file" target="_blank">Download E-book PDF</a>
+    <p style="margin-top: 12px; color: #475569; font-size: 0.95rem;">This direct download uses the fallback PDF route and does not require a completed order.</p>
+  </div>
+
+  <script>
+    const apiBase = '/api/ebooks';
+
+    document.getElementById('purchaseForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const form = event.target;
+      const data = {
+        ebookId: form.ebookId.value,
+        ebookTitle: form.ebookTitle.value,
+        ebookFileName: form.ebookFileName.value,
+        buyerName: form.buyerName.value,
+        buyerEmail: form.buyerEmail.value,
+        buyerPhone: form.buyerPhone.value,
+        amount: Number(form.amount.value),
+        paybill: form.paybill.value,
+        accountReference: form.accountReference.value
+      };
+
+      const resultBox = document.getElementById('purchaseResult');
+      resultBox.style.display = 'none';
+
+      try {
+        const response = await fetch(`${apiBase}/purchase`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        const body = await response.json();
+        resultBox.style.display = 'block';
+        if (!response.ok) {
+          resultBox.textContent = `Error: ${body.message || response.statusText}\n${JSON.stringify(body.error || body, null, 2)}`;
+          resultBox.style.borderColor = '#dc2626';
+          return;
+        }
+
+        resultBox.style.borderColor = '#16a34a';
+        let text = `Order ID: ${body.data.orderId}\nMessage: ${body.message}\nCustomer message: ${body.data.customerMessage}`;
+        document.getElementById('orderId').value = body.data.orderId;
+
+        if (body.data.downloadUrl) {
+          text += `\n\nDownload URL: ${body.data.downloadUrl}`;
+          resultBox.innerHTML = text.replace(/\n/g, '<br>') + `<p><a class="download-link" href="${body.data.downloadUrl}" target="_blank">Download your e-book</a></p>`;
+        } else {
+          resultBox.textContent = text + '\n\nUse the Order ID in the "Check Order Status" form once payment completes.';
+        }
+      } catch (error) {
+        resultBox.style.display = 'block';
+        resultBox.style.borderColor = '#dc2626';
+        resultBox.textContent = `Request failed: ${error.message}`;
+      }
+    });
+
+    document.getElementById('statusForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const orderId = document.getElementById('orderId').value.trim();
+      const resultBox = document.getElementById('statusResult');
+      resultBox.style.display = 'none';
+
+      if (!orderId) return;
+
+      try {
+        const response = await fetch(`${apiBase}/status/${orderId}`);
+        const body = await response.json();
+        resultBox.style.display = 'block';
+        if (!response.ok) {
+          resultBox.textContent = `Error: ${body.message || response.statusText}`;
+          resultBox.style.borderColor = '#dc2626';
+          return;
+        }
+
+        const data = body.data;
+        resultBox.style.borderColor = '#2563eb';
+        let text = `Order status: ${data.status}\nE-book: ${data.ebookTitle}\nAmount: ${data.amount}\n`;
+        if (data.status === 'completed' && data.downloadUrl) {
+          text += `\nDownload URL: ${data.downloadUrl}`;
+          resultBox.innerHTML = text.replace(/\n/g, '<br>') + `<p><a class="download-link" href="${data.downloadUrl}" target="_blank">Download E-book</a></p>`;
+        } else {
+          resultBox.textContent = text;
+        }
+      } catch (error) {
+        resultBox.style.display = 'block';
+        resultBox.style.borderColor = '#dc2626';
+        resultBox.textContent = `Request failed: ${error.message}`;
+      }
+    });
+
+    async function showPayment() {
+      const btn = document.getElementById('coverProceedBtn');
+      try {
+        btn.disabled = true;
+        btn.setAttribute('aria-busy', 'true');
+        btn.setAttribute('aria-expanded', 'true');
+      } catch (e) { /* ignore */ }
+
+      const cover = document.getElementById('coverScreen');
+      const payment = document.getElementById('paymentSection');
+      cover.style.display = 'none';
+      payment.style.display = 'block';
+
+      // Give the browser a tick to render then focus and scroll
+      setTimeout(() => {
+        const firstInput = document.getElementById('ebookId');
+        if (firstInput) firstInput.focus({ preventScroll: false });
+        payment.scrollIntoView({ behavior: 'smooth' });
+        try { btn.removeAttribute('aria-busy'); btn.disabled = false; } catch (e) {}
+      }, 50);
+    }
+
+    // attach handler for keyboard accessibility and click
+    document.getElementById('coverProceedBtn').addEventListener('click', showPayment);
+    document.getElementById('coverProceedBtn').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        showPayment();
+      }
+    });
+  </script>
+</body>
+</html>
